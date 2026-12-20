@@ -1,0 +1,122 @@
+/* Video layer behind the backdrop's gradient. Invisible until the player reports "playing". */
+.video {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 1.2s ease; /* keep in step with FADE_MS */
+  container-type: size;
+}
+
+.visible {
+  opacity: 1;
+}
+
+/*
+ * Cover the backdrop like object-fit: cover, then zoom in a little so YouTube's
+ * title bar and corner overlays fall outside the visible area. The player can't
+ * be clicked or focused: our own buttons control it.
+ */
+.video iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 177.78cqh);
+  height: max(100cqh, 56.25cqw);
+  transform: translate(-50%, -50%) scale(1.25);
+  border: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video {
+    transition: none;
+  }
+}
+
+.button,
+.circle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  border: 2px solid var(--velvet-line);
+  border-radius: 999px;
+  background: var(--velvet-raised);
+  color: var(--screen-white);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 150ms ease;
+}
+
+.button {
+  min-height: 48px;
+  padding: 0 1.3rem;
+}
+
+.circle {
+  padding: 0;
+  border-width: 1px;
+  width: 44px;
+  min-height: 44px;
+  height: 44px;
+  justify-content: center;
+}
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border: none;
+}
+
+.dialog::backdrop, .player {
+  background: #000;
+}
+
+.player {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.player iframe {
+  border: none;
+  width: 100%;
+  height: 100%;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  font-weight: 700;
+}
+
+.toolbar a, .toolbar button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: white;
+}
+
+.toolbar button {
+  background: #282828;
+  border: none;
+  border-radius: 2rem;
+  padding: 0 1rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:hover,
+.circle:hover {
+  border-color: var(--screen-white);
+}

@@ -1,0 +1,474 @@
+/* Shared movie and series layout. */
+.errorPage {
+  padding-block: 4rem;
+}
+
+.details {
+  position: relative;
+  /* A poster can start its flight partly beyond the edge of a swiped row. */
+  overflow-x: clip;
+}
+
+.back {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .back {
+    position: absolute;
+    top: 1.25rem;
+    left: calc(max(0px, (100% - var(--page-max)) / 2) + var(--page-gutter));
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: white;
+    background: rgb(12 10 12 / 54%);
+    border: 1px solid rgb(255 255 255 / 35%);
+    border-radius: 50%;
+    backdrop-filter: blur(12px);
+  }
+
+  .back:hover, .back:focus-visible {
+    background: rgb(12 10 12 / 80%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .back svg {
+      transition: transform 180ms ease;
+    }
+    .back:hover svg {
+      transform: translateX(-2px);
+    }
+  }
+}
+
+/* Wide backdrop at the top; it fades into the page so the text below stays readable. */
+.backdrop {
+  position: relative;
+  height: clamp(180px, 32vw, min(48vh, 440px));
+  overflow: hidden;
+  /* Keeps the z-index below inside the backdrop, so the poster and title still sit on top. */
+  isolation: isolate;
+  background: var(--velvet-deep);
+}
+
+/* Above both the still image and the trailer, so the title below always stays readable. */
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to top, var(--velvet) 2%, rgb(26 16 18 / 0.35) 55%, rgb(26 16 18 / 0.1));
+}
+
+.backdropImage {
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.layout {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    "info info"
+    "poster director"
+    "overview overview";
+  grid-template-columns: min(32vw, 150px) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+  margin-top: -3.25rem;
+}
+
+.poster {
+  grid-area: poster;
+}
+
+.info {
+  grid-area: info;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.director {
+  grid-area: director;
+  overflow-wrap: anywhere;
+}
+
+.section {
+  grid-area: overview;
+  max-width: 68ch;
+}
+
+@media (min-width: 700px) {
+  .layout {
+    grid-template-areas:
+      "poster info"
+      "poster director"
+      "poster overview";
+    grid-template-columns: clamp(156px, 20vw, 244px) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: clamp(1.75rem, 3.5vw, 3.5rem);
+    row-gap: 1rem;
+    margin-top: clamp(-148px, -14vw, -94px);
+  }
+
+  .info {
+    padding-top: 2rem;
+  }
+
+  .director {
+    display: flex;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+  }
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 5.2vw, 4.5rem);
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 14px rgb(0 0 0 / 65%);
+  font-weight: 900;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+/*
+ * Title logo from TMDB in place of the text title. The text stays in the h1 for
+ * screen readers and search, and comes back in the light theme, where a
+ * (usually white) logo would vanish against the pale backdrop.
+ */
+.logo {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(100%, 30rem);
+  max-height: clamp(4.5rem, 10vw, 8.5rem);
+  object-fit: contain;
+  object-position: left bottom;
+  filter: drop-shadow(0 2px 14px rgb(0 0 0 / 70%));
+}
+
+.hasLogo .titleText {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:global(html[data-theme="light"]) .hasLogo .logo {
+  display: none;
+}
+
+:global(html[data-theme="light"]) .hasLogo .titleText {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+}
+
+.tagline {
+  margin-top: -0.25rem;
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  font-style: italic;
+  color: var(--text-muted);
+  max-width: 48ch;
+  text-wrap: balance;
+}
+
+/* Age rating as a small framed box, like the label on a cinema poster. */
+.cert {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.9rem;
+  height: 1.6rem;
+  padding: 0 0.35rem;
+  border: 1.5px solid currentColor;
+  border-radius: 5px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.certItem,
+.scoreItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.score {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 800;
+}
+
+.score svg {
+  color: var(--amber-fill);
+}
+
+:global(html[data-theme="light"]) .score svg {
+  stroke: var(--aisle-amber);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.scoreMax,
+.votes {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.votes {
+  font-size: 0.85rem;
+}
+
+.facts,
+.genres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.facts li {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--screen-white);
+}
+
+.facts li + li::before {
+  content: "·";
+  margin-right: 0.5rem;
+  color: var(--text-muted);
+}
+
+.genreLink,
+.genreTag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.genreLink {
+  background: rgb(212 42 54 / 0.18);
+  color: var(--screen-white);
+  text-decoration: none;
+  border: 1px solid rgb(255 107 115 / 0.45);
+}
+.genreLink:hover {
+  border-color: var(--marquee-red-light);
+}
+
+.genreTag {
+  background: var(--velvet-raised);
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+/*
+ * Phones: an app-like stack. The poster sits big and centred on the backdrop
+ * with its genre neighbours peeking out (PosterCarousel); title, facts and
+ * buttons are centred below it. The plot stays left-aligned for easy reading.
+ */
+@media (max-width: 699px) {
+  .backdrop {
+    height: clamp(220px, 64vw, 320px);
+  }
+
+  .layout {
+    grid-template-areas:
+      "poster"
+      "info"
+      "director"
+      "overview";
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.1rem;
+    margin-top: clamp(-200px, -42vw, -140px);
+  }
+
+  .info {
+    align-items: center;
+    text-align: center;
+    gap: 0.55rem;
+  }
+
+  .facts,
+  .genres,
+  .actions {
+    justify-content: center;
+  }
+
+  .logo {
+    margin-inline: auto;
+    max-width: 82%;
+    max-height: 5.5rem;
+    object-position: center bottom;
+  }
+
+  .tagline {
+    margin-top: 0;
+  }
+
+  /* Keep the facts on one line; the vote count is in the tooltip on larger screens. */
+  .votes {
+    display: none;
+  }
+
+  .director {
+    text-align: center;
+  }
+
+  .actions {
+    gap: 0.5rem;
+  }
+
+  .actions :where(button) {
+    padding-inline: 0.9rem;
+    font-size: 0.92rem;
+  }
+
+  .genres {
+    gap: 0.35rem;
+  }
+
+  .genreLink, .genreTag {
+    padding-inline: 0.65rem;
+  }
+}
+
+/* Only animate committed content. Swiping within a poster leaves the text alone. */
+@media (max-width: 699px) and (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-stop-motion])) .details :is(.backdrop, .info) {
+    animation: title-in 280ms ease-out;
+    transition: none;
+  }
+
+  @keyframes title-in {
+    from { opacity: 0.35; }
+    to { opacity: 1; }
+  }
+}
+
+.sectionHeading {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--aisle-amber);
+  margin-bottom: 0.3rem;
+}
+
+/* Normal-size labels need a darker accent against the light background. */
+@media (max-width: 699px), (pointer: coarse) {
+  :global(html[data-theme="light"]) .sectionHeading {
+    color: #904600;
+  }
+}
+
+.language {
+  margin-left: 0.6rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.overview {
+  font-size: 1.08rem;
+  line-height: 1.65;
+}
+
+.castSection,
+.recommendations {
+  container-type: inline-size;
+  margin-top: 1.5rem;
+}
+
+.castSection {
+  --row-card-width: clamp(104px, 9vw, 126px);
+}
+
+.castHeading {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.person {
+  scroll-snap-align: start;
+  text-align: center;
+  align-items: center;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+.photo {
+  position: relative;
+  width: clamp(72px, 6vw, 88px);
+  aspect-ratio: 1;
+  margin-bottom: 0.5rem;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--velvet-raised);
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.photoImage {
+  object-fit: cover;
+  object-position: center 28%;
+}
+
+.personName {
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+:global(html[data-theme="light"]) .backdrop::after {
+  background: linear-gradient(to top, var(--velvet) 3%, rgb(246 241 233 / 85%) 27%, transparent 65%);
+}
+
+:global(html[data-theme="light"]) .title {
+  text-shadow: 0 2px 12px rgb(255 255 255 / 75%);
+}
+
+/* Let the centre of the trailer stay clear. Keep contrast under the title. */
+@media (min-width: 900px) {
+  .backdrop::after,
+  :global(html[data-theme="light"]) .backdrop::after {
+    background:
+      radial-gradient(ellipse 42% 42% at 29% 92%, var(--velvet), transparent),
+      linear-gradient(to top, var(--velvet), transparent 49%);
+  }
+}

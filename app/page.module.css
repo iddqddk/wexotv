@@ -1,0 +1,17 @@
+.section {
+  padding-top: 3rem;
+}
+
+/* Section titles are quieter than the genre names: the genres are what people scan for. */
+.sectionHeading {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--aisle-amber);
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 699px), (pointer: coarse) and (max-height: 500px) {
+  .sectionHeading {
+    text-align: center;
+  }
+}

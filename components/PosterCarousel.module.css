@@ -1,0 +1,148 @@
+/* Desktop and tablet: just the poster. The side posters only exist on phones. */
+.stage {
+  position: relative;
+}
+
+.peek,
+.hint {
+  display: none;
+}
+
+@media (max-width: 699px) {
+  .stage {
+    --poster: min(56vw, 250px);
+    --peek: min(36vw, 160px);
+    --drag: 0px;
+    --pull: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* Vertical scrolling stays with the browser; sideways is ours. */
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .current {
+    position: relative;
+    z-index: 1;
+    width: var(--poster);
+    transform: translateX(var(--drag)) scale(calc(1 - var(--pull) * 0.18));
+    filter: drop-shadow(0 18px 30px rgb(0 0 0 / 55%));
+  }
+
+  /* Previous and next title, tucked half behind the poster. */
+  .peek {
+    position: absolute;
+    top: calc(var(--poster) * 0.75);
+    display: block;
+    width: var(--peek);
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-poster);
+    background: var(--velvet-raised);
+    color: #fff;
+    text-decoration: none;
+    -webkit-user-drag: none;
+  }
+
+  .prev {
+    left: calc(50% - var(--poster) / 2 - var(--peek) * 0.55);
+    transform: translate(var(--drag), -50%) rotate(-4deg);
+  }
+
+  .next {
+    left: calc(50% + var(--poster) / 2 - var(--peek) * 0.45);
+    transform: translate(var(--drag), -50%) rotate(4deg);
+  }
+
+  /* Bring the chosen neighbour forward as the finger moves. */
+  .stage[data-side="prev"] .prev,
+  .stage[data-side="next"] .next {
+    z-index: 2;
+    transform: translate(var(--drag), -50%) scale(calc(1 + var(--pull) * 0.42));
+  }
+
+  .stage[data-side="prev"] .prev .peekImage,
+  .stage[data-side="next"] .next .peekImage {
+    filter: brightness(calc(0.55 + var(--pull) * 0.45));
+  }
+
+  .stage[data-dragging] .chevron {
+    visibility: hidden;
+  }
+
+  .peekImage {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.55) saturate(0.8);
+    -webkit-user-drag: none;
+  }
+
+  .peekTitle {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    padding: 0.5rem;
+    font-size: 0.8rem;
+    text-align: center;
+  }
+
+  /* A chevron on the visible half of each side poster says "tap or swipe". */
+  .chevron {
+    position: absolute;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: rgb(12 8 10 / 60%);
+    transform: translateY(-50%);
+  }
+
+  .prev .chevron {
+    left: 0.4rem;
+  }
+
+  .next .chevron {
+    right: 0.4rem;
+  }
+
+  .peek:focus-visible {
+    outline: 3px solid var(--aisle-amber);
+    outline-offset: 3px;
+  }
+
+  .hint {
+    display: block;
+    margin-top: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  /* Spring back when a swipe is let go too early. */
+  .current,
+  .peek {
+    transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .stage[data-dragging] .current,
+  .stage[data-dragging] .peek {
+    transition: none;
+  }
+}
+
+@media (max-width: 699px) and (prefers-reduced-motion: reduce) {
+  .current,
+  .peek {
+    transition: none;
+  }
+}
+
+:global(html[data-stop-motion]) .current,
+:global(html[data-stop-motion]) .peek {
+  transition: none;
+}

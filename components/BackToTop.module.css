@@ -1,0 +1,69 @@
+.button {
+  position: fixed;
+  z-index: 40;
+  right: var(--page-gutter);
+  bottom: 1.5rem;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 50%;
+  background: rgb(18 10 12 / 78%);
+  color: var(--screen-white);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 40%);
+  cursor: pointer;
+  /* Hidden state: faded and slightly lowered, and not clickable. */
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 220ms ease, transform 220ms ease, background-color 160ms ease;
+}
+
+.button[data-visible] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.button:hover {
+  background: var(--marquee-red);
+  color: var(--on-red);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--aisle-amber);
+  outline-offset: 3px;
+}
+
+:global(html[data-theme="light"]) .button {
+  border-color: rgb(38 23 27 / 12%);
+  background: rgb(255 252 247 / 88%);
+  box-shadow: 0 6px 18px -4px rgb(38 23 27 / 30%);
+}
+
+:global(html[data-theme="light"]) .button:hover {
+  background: var(--marquee-red);
+  color: var(--on-red);
+}
+
+/* Phones: sit above the fixed bottom navigation. */
+@media (max-width: 699px), (pointer: coarse) and (max-height: 500px) {
+  .button {
+    right: 1rem;
+    bottom: calc(var(--bottom-bar) + 0.75rem);
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}
+
+:global(html[data-stop-motion]) .button {
+  transition: none;
+}

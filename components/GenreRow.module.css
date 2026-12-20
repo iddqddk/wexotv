@@ -1,0 +1,196 @@
+.row {
+  margin-block: 0 2.75rem;
+  /* Card widths below are measured from the row's own width (cqw), not 100vw,
+     which would include a desktop scrollbar and shrink the "peek". */
+  container-type: inline-size;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.titleGroup {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.count {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.seeAll {
+  flex-shrink: 0;
+  color: var(--marquee-red-light);
+  font-weight: 700;
+  text-decoration: none;
+  padding: 0.35rem 0;
+  border-bottom: 2px solid transparent;
+}
+.seeAll:hover {
+  border-bottom-color: currentColor;
+}
+
+/* "Se alle" and the arrows share the right side of the row header. */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+/* Arrows are a desktop aid only; touch screens swipe and get the "peek" below instead. */
+.arrows {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .arrows {
+    display: flex;
+    gap: 0.4rem;
+  }
+}
+
+.arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--velvet-line);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.04);
+  color: var(--screen-white);
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+.arrow:hover:not([aria-disabled="true"]) {
+  border-color: var(--marquee-red);
+  color: var(--marquee-red-light);
+}
+
+.arrow[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow {
+    transition: none;
+  }
+}
+
+/* Keep the hint still while the cards move beneath it. */
+.viewport {
+  position: relative;
+}
+
+.viewport[data-more="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0.35rem calc(-1 * var(--page-gutter)) 0.9rem auto;
+  width: clamp(2rem, 5vw, 4.5rem);
+  pointer-events: none;
+  background: color-mix(in srgb, var(--velvet) 32%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(to right, transparent, black);
+  mask-image: linear-gradient(to right, transparent, black);
+}
+
+/*
+ * Sideways scrolling row. Cards snap to the start edge so none is cut in half
+ * when you stop. The scrollbar is hidden (touch, trackpad, arrows and tabbing
+ * still scroll); on phones and tablets a slice of the next poster shows instead,
+ * as the hint that the row continues.
+ */
+.track {
+  --gap: 1rem;
+  display: grid;
+  grid-auto-flow: column;
+  /* Phones: two posters plus ~18% of the third. The visible strip runs from the
+     first card (one gutter in) to the screen edge: row width + one gutter. */
+  --default-width: calc((100cqw + var(--page-gutter) - 2 * var(--gap)) / 2.18);
+  gap: var(--gap);
+  overflow-x: auto;
+  overscroll-behavior-x: none;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--page-gutter);
+  /* Let the row bleed to the screen edge while the first card lines up with the page text. */
+  margin-inline: calc(var(--page-gutter) * -1);
+  padding: 0.35rem var(--page-gutter) 0.9rem;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Tablets: three posters plus ~18% of the fourth. */
+@media (min-width: 600px) {
+  .track {
+    --default-width: calc((100cqw + var(--page-gutter) - 3 * var(--gap)) / 3.18);
+  }
+}
+
+/* Desktop: the posters grow with the window, so a row shows roughly 6–8 of them. */
+@media (min-width: 900px) {
+  .track {
+    --gap: 1.1rem;
+    --default-width: clamp(170px, 13vw, 260px);
+  }
+}
+
+.track {
+  grid-auto-columns: var(--row-card-width, var(--default-width));
+}
+
+.item {
+  scroll-snap-align: start;
+}
+
+/* The very end of the row is a resting point too, so it isn't pulled back a card. */
+.item:last-child {
+  scroll-snap-align: start end;
+}
+
+/* Posters and links can't be dragged out of the row as a ghost image. */
+.track img,
+.track a {
+  -webkit-user-drag: none;
+}
+
+/* While the mouse drags the row (ScrollRow.tsx): follow the hand, no snapping or text selection. */
+.dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+.dragging a {
+  cursor: grabbing;
+}
+
+.empty {
+  color: var(--text-muted);
+}

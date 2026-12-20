@@ -1,0 +1,20 @@
+.wrap {
+  padding-block: 2.5rem 1rem;
+}
+
+.title,
+.note {
+  text-align: center;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(3.4rem, 11vw, 7rem);
+  font-weight: 900;
+  line-height: 0.9;
+}
+
+.note {
+  margin: 0.5rem 0 2rem;
+  color: var(--text-muted);
+}

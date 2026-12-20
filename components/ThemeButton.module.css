@@ -1,0 +1,41 @@
+.theme {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid var(--velvet-line);
+  border-radius: 50%;
+  color: var(--screen-white);
+  background: rgb(255 255 255 / 5%);
+  cursor: pointer;
+}
+
+.theme:hover {
+  border-color: var(--marquee-red-light);
+}
+
+.sun, .moon {
+  grid-area: 1 / 1;
+  display: grid;
+  color: white;
+}
+
+.moon, :global(html[data-theme="light"]) .sun {
+  visibility: hidden;
+  opacity: 0;
+  transform: rotate(-95deg) scale(0.35);
+}
+
+:global(html[data-theme="light"]) .moon {
+  color: #443965;
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sun, .moon {
+    transition: transform 420ms cubic-bezier(.2,.8,.25,1.2), opacity 240ms, visibility 240ms;
+  }
+}

@@ -1,0 +1,360 @@
+/* ---------- The round button in the header (same look as the theme button) ---------- */
+
+.search {
+  display: flex;
+  flex: none;
+}
+
+.toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid var(--velvet-line);
+  border-radius: 50%;
+  color: var(--screen-white);
+  background: rgb(255 255 255 / 5%);
+  cursor: pointer;
+}
+
+.toggle:hover {
+  border-color: var(--marquee-red-light);
+}
+
+/* ---------- The search window ---------- */
+
+.dialog {
+  /* Top third of the screen, centred: results grow downwards without the field moving. */
+  margin: max(8vh, 4.5rem) auto auto;
+  width: min(56rem, calc(100vw - 2 * var(--page-gutter)));
+  max-height: calc(100dvh - max(8vh, 4.5rem) - 2rem);
+  padding: 0;
+  border: 1px solid var(--velvet-line);
+  border-radius: 18px;
+  background: var(--velvet-raised);
+  color: var(--screen-white);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 55%);
+  overflow: hidden;
+}
+
+.dialog::backdrop {
+  background: rgb(10 5 6 / 62%);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/*
+ * Opening: the window fades in and rises from a little below, growing from
+ * its centre, like a card lifted towards you. Closing plays the same in
+ * reverse, a bit quicker. Transitions (not keyframes) so both directions work:
+ * @starting-style is the "before opening" state, and display/overlay are
+ * kept alive with allow-discrete until the closing fade has finished.
+ */
+.dialog,
+.dialog::backdrop {
+  transition:
+    opacity 220ms ease-in,
+    transform 220ms ease-in,
+    overlay 220ms allow-discrete,
+    display 220ms allow-discrete;
+}
+
+.dialog {
+  opacity: 0;
+  transform: translateY(32px) scale(0.94);
+  transform-origin: 50% 40%;
+}
+
+.dialog::backdrop {
+  opacity: 0;
+}
+
+.dialog[open] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms ease-out,
+    transform 520ms cubic-bezier(.16, 1, .3, 1),
+    overlay 320ms allow-discrete,
+    display 320ms allow-discrete;
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(32px) scale(0.94);
+  }
+}
+
+.dialog[open]::backdrop {
+  opacity: 1;
+  transition: opacity 320ms ease-out;
+}
+
+/* A poster was chosen: close at once, so the flying poster is never covered. */
+.dialog[data-instant],
+.dialog[data-instant]::backdrop {
+  transition: none;
+}
+
+@starting-style {
+  .dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+
+.form {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem 0.9rem 1.25rem;
+  border-bottom: 1px solid var(--velvet-line);
+}
+
+.icon {
+  flex: none;
+  color: var(--marquee-red-light);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 2.75rem;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--screen-white);
+  font: inherit;
+  font-size: 1.25rem;
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--text-muted);
+}
+
+/* No box around the field: it is the only thing in the window to type in,
+   and the blinking caret and the red magnifier already show where you are. */
+.input:focus,
+.input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Our own close button replaces the browser's small clear cross. */
+.input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.spinner {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--velvet-line);
+  border-top-color: var(--marquee-red);
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  flex: none;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.close {
+  border-radius: 50%;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.close:hover {
+  color: var(--screen-white);
+  background: color-mix(in srgb, var(--screen-white) 10%, transparent);
+}
+
+.status {
+  padding: 0.85rem 1.25rem 0.4rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* ---------- Results: posters, like the rest of the site ---------- */
+
+.results {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Rows keep their full height and the list scrolls, instead of squeezing the posters. */
+  grid-auto-rows: max-content;
+  align-content: start;
+  flex: 1;
+  min-height: 0;
+  gap: 1.1rem 1rem;
+  padding: 0.6rem 1.25rem 1.4rem;
+  overflow-y: auto;
+  list-style: none;
+  transition: opacity 160ms ease;
+}
+
+/* A new answer is on its way: keep the old one, a little faded. */
+.results[data-stale] {
+  opacity: 0.55;
+}
+
+.hit {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.35rem;
+  border-radius: 12px;
+  color: var(--screen-white);
+  text-decoration: none;
+}
+
+.hit:hover,
+.hit:focus-visible {
+  background: color-mix(in srgb, var(--marquee-red) 18%, transparent);
+  outline: none;
+}
+
+.hit:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--aisle-amber);
+}
+
+.poster {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-poster);
+  object-fit: cover;
+  background: var(--velvet-deep);
+}
+
+.text {
+  display: grid;
+  min-width: 0;
+}
+
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 650;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.meta {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+:global(html[data-theme="light"]) .dialog {
+  box-shadow: 0 30px 70px -20px rgb(38 23 27 / 45%);
+}
+
+:global(html[data-theme="light"]) .dialog::backdrop {
+  background: rgb(38 23 27 / 35%);
+}
+
+:global(html[data-theme="light"]) .poster {
+  box-shadow: 0 0 0 1px rgb(38 23 27 / 8%), 0 6px 14px -6px rgb(38 23 27 / 30%);
+}
+
+/* ---------- Phones: full-screen search, results as a list ---------- */
+
+@media (max-width: 699px), (pointer: coarse) and (max-height: 500px) {
+  /* The theme button is hidden on phones, so the magnifier sits at the right of the slim bar. */
+  .toggle {
+    position: absolute;
+    top: 50%;
+    right: max(0.5rem, env(safe-area-inset-right));
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: none;
+    transform: translateY(-50%);
+  }
+
+  .dialog {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .box {
+    height: 100%;
+  }
+
+  .form {
+    padding: 0.5rem 0.5rem 0.5rem 1rem;
+  }
+
+  .input {
+    font-size: 1.05rem; /* above 16px: iOS doesn't zoom in on focus */
+  }
+
+  .results {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+    padding: 0.4rem 0.6rem calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  .hit {
+    grid-template-columns: 48px 1fr;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .poster {
+    width: 48px;
+    height: 72px;
+  }
+
+  .title {
+    -webkit-line-clamp: 1;
+  }
+}
+
+/* Less motion asked for: the window only fades, it doesn't move or grow. */
+@media (prefers-reduced-motion: reduce) {
+  .dialog,
+  .dialog[open] {
+    transform: none;
+
+    @starting-style {
+      transform: none;
+    }
+  }
+}
+
+:global(html[data-stop-motion]) .dialog,
+:global(html[data-stop-motion]) .dialog[open] {
+  transform: none;
+
+  @starting-style {
+    transform: none;
+  }
+}

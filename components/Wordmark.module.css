@@ -1,0 +1,39 @@
+.image {
+  display: block;
+  width: auto;
+}
+.image.small {
+  height: 2.2rem;
+}
+.image.large {
+  height: clamp(3.5rem, 11vw, 7.5rem);
+}
+
+.text {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  color: var(--marquee-red);
+}
+.text.small {
+  font-size: 2rem;
+}
+.text.large {
+  font-size: clamp(4rem, 14vw, 9rem);
+}
+
+.tv {
+  color: var(--screen-white);
+}
+
+:global(html[data-theme="light"]) .image {
+  /* Keep the transparent wordmark black even during the opening highlight. */
+  filter: brightness(0) !important;
+}
+
+:global(html[data-theme="light"]) .text,
+:global(html[data-theme="light"]) .tv {
+  color: black;
+}

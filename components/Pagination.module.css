@@ -1,0 +1,63 @@
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+}
+
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  list-style: none;
+}
+
+.numberItem {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.step,
+.number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--velvet-line);
+  color: var(--screen-white);
+  text-decoration: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.step:hover,
+.number:hover {
+  border-color: var(--screen-white);
+}
+
+.current {
+  color: var(--on-red);
+  background: var(--marquee-red);
+  border-color: var(--marquee-red);
+}
+.current:hover {
+  border-color: var(--marquee-red);
+}
+
+.disabled {
+  opacity: 0.35;
+}
+.disabled:hover {
+  border-color: var(--velvet-line);
+}
+
+.gap {
+  color: var(--text-muted);
+}

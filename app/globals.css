@@ -1,0 +1,206 @@
+/*
+ * WEXOTV design tokens. The idea: the inside of an old cinema.
+ * Oxblood "velvet" darks instead of flat black, a marquee red for actions,
+ * and amber "aisle lights" for keyboard focus, so focus never looks like a button.
+ * Posters bring the rest of the colour.
+ */
+:root {
+  --on-red: #fff8f2;
+  --velvet: #1a1012;
+  --velvet-deep: #120a0c;
+  --velvet-raised: #2a1b1e;
+  --velvet-line: #3a2a2d;
+  --screen-white: #f7efe8;
+  --text-muted: #bfafa8;
+  /* White text on this red is 5:1 contrast (WCAG AA). */
+  --marquee-red: #d42a36;
+  --marquee-red-dark: #b01e2a;
+  /* Lighter red for text links on the dark background (6.5:1). */
+  --marquee-red-light: #ff6b73;
+  --aisle-amber: #ffb703;
+  /* Amber as a fill (badges): stays bright in both themes, always with dark text.
+     --aisle-amber itself darkens in light mode so it reads as text and outlines. */
+  --amber-fill: #ffb703;
+  --on-amber: #1a1012;
+
+  --radius-poster: 10px;
+  --radius-panel: 14px;
+  /* Wide on purpose: like a cinema screen, the poster rows should use the
+     whole width. Long text keeps its own ch-based max-width instead. */
+  --page-max: 1920px;
+  --page-gutter: clamp(1rem, 3.5vw, 4rem);
+
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  /* Eggshell rather than pure white: warmer, and white posters still stand out. */
+  --velvet: #f6f1e9;
+  --velvet-deep: #ede6dc;
+  --velvet-raised: #fffcf7;
+  --velvet-line: #d6c8bf;
+  --screen-white: #26171b;
+  --text-muted: #69565b;
+  --marquee-red-light: #ad1828;
+  /* Normal-size labels need contrast too: 5.08:1 on eggshell, 4.61:1 on velvet-deep. */
+  --aisle-amber: #a34f00;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    transition: background-color 280ms ease, color 240ms ease;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  /* Anchor jumps ("Gå til filmene", "Om") stop below the sticky header. */
+  scroll-padding-top: 5rem;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--velvet);
+  color: var(--screen-white);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  /* Text can be selected and copied, and right-click / long-press work as
+     usual (open in new tab, copy link). Only the swipeable poster rows turn
+     selection off, so a mouse drag scrolls them (GenreRow, PosterCarousel). */
+}
+
+/* Images and links aren't dragged out as ghost copies in Chrome, Safari and Edge.
+   The rows' mouse-drag scrolling also stops it in Firefox (ScrollRow). */
+img,
+a {
+  -webkit-user-drag: none;
+}
+
+main {
+  flex: 1;
+}
+
+a {
+  color: var(--marquee-red-light);
+}
+
+img {
+  max-width: 100%;
+}
+
+/* One focus style everywhere: thick amber ring with a gap. */
+:focus-visible {
+  outline: 3px solid var(--aisle-amber);
+  outline-offset: 3px;
+}
+
+/* Shared page container. */
+.page {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Fade the arriving content only. Layout, scrolling and clicks stay immediate.
+   @starting-style also applies when Next reveals a cached page on Back. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-stop-motion]) main > :is(section, .page),
+  html:not([data-stop-motion]) .page-enter {
+    transition: opacity 300ms cubic-bezier(.22, .61, .36, 1);
+
+    @starting-style {
+      opacity: 0.16;
+    }
+  }
+
+  /* The front-page hero is identical in the loading skeleton and the real page,
+     so it must not fade again when the data arrives; only its posters fade in. */
+  html:not([data-stop-motion]) main > section[aria-labelledby="welcome-heading"] {
+    transition: none;
+  }
+
+  /* Loading states (QuietLoading) wait a moment, so a fast response never flashes past. */
+  html:not([data-stop-motion]) main > .page[aria-busy="true"] {
+    transition-delay: 100ms;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+/* Let the first touch frames paint the catalogue after the jump to #genrer.
+   Keyframes also work on Safari versions without @starting-style. */
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html:not([data-stop-motion]) main > #genrer {
+    transition: none;
+    animation: catalogue-in 480ms ease-in-out;
+  }
+}
+
+@keyframes catalogue-in {
+  from { opacity: 0.32; }
+  to { opacity: 1; }
+}
+
+/* Reserve the mobile navigation height for the footer and keyboard focus. */
+@media (max-width: 699px), (pointer: coarse) and (max-height: 500px) {
+  html {
+    --bottom-bar: calc(4.25rem + 1px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: var(--bottom-bar);
+  }
+
+  /* Keep animated elements inside the viewport without creating a scroll
+     container around the sticky header or intercepting browser gestures. */
+  html, body {
+    overflow-x: clip;
+  }
+
+  body {
+    padding-bottom: var(--bottom-bar);
+  }
+}
+
+/* Touch screens and phones: instead of the opening reel, the front page fades in
+   from white, like the blank page between two websites (lib/intro.ts). */
+html[data-fade-in]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: #fff;
+  pointer-events: none;
+  animation: fade-in-from-white 650ms 150ms ease-out forwards;
+}
+
+@keyframes fade-in-from-white {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

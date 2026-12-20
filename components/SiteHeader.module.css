@@ -1,0 +1,314 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+/* Blur a separate layer so the fixed mobile bar stays tied to the viewport. */
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(18 10 12 / 72%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  backdrop-filter: blur(20px) saturate(145%);
+  box-shadow: inset 0 -1px rgb(255 255 255 / 10%), 0 4px 20px rgb(0 0 0 / 8%);
+}
+
+:global(html[data-theme="light"]) .header::before {
+  background: rgb(246 241 233 / 72%);
+  box-shadow: inset 0 -1px rgb(0 0 0 / 8%), 0 4px 20px rgb(0 0 0 / 5%);
+}
+
+:global(html[data-theme="light"]) .navLink::after {
+  background: currentColor;
+  box-shadow: none;
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: 0.85rem var(--page-gutter);
+}
+
+/*
+ * Larger screens, where the header sticks: once the page is scrolled
+ * (HeaderScrollWatcher sets data-compact) the logo and the bar shrink, so the
+ * content gets more room. Phones have a slim bar that scrolls away instead.
+ */
+@media not ((max-width: 699px) or ((pointer: coarse) and (max-height: 500px))) {
+  .inner,
+  .header .home img {
+    transition: padding 220ms ease, height 220ms ease;
+  }
+
+  /* Desktop: a smaller wordmark than Wordmark's own 2.2rem, so the logo
+     does not dominate the bar. Phones keep 2.2rem in their slim bar. */
+  .header .home img {
+    height: 1.75rem;
+  }
+
+  .header[data-compact] .inner {
+    padding-block: 0.4rem;
+  }
+
+  /* Beats Wordmark's own .image.small height (2.2rem). */
+  .header[data-compact] .home img {
+    height: 1.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inner,
+  .header .home img {
+    transition: none;
+  }
+}
+
+:global(html[data-stop-motion]) .inner,
+:global(html[data-stop-motion]) .header .home img {
+  transition: none;
+}
+
+.inner > button {
+  margin-left: -0.35rem;
+}
+
+/* While the opening reel plays, its own logo flies in here; the real one waits underneath. */
+:global(html[data-intro]) .home {
+  visibility: hidden;
+}
+
+.home {
+  display: inline-flex;
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+.navWrap {
+  --nav-gap: clamp(1.1rem, 3vw, 2.5rem);
+  display: flex;
+  align-items: center;
+  gap: var(--nav-gap);
+  margin-left: auto;
+}
+
+/* Menu names in the condensed display face, like letters on a cinema marquee. */
+.navLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.4rem;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--screen-white);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.navLink::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--marquee-red);
+  box-shadow: 0 0 10px rgb(212 42 54 / 0.8);
+  transform: scaleX(0);
+  transition: transform 180ms ease;
+}
+
+.navLink:hover {
+  color: var(--marquee-red-light);
+}
+
+.navLink[aria-current]::after,
+.menu[open] summary::after,
+.navLink:hover::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navLink::after {
+    transition: none;
+  }
+}
+
+.skipLink {
+  position: absolute;
+  left: var(--page-gutter);
+  top: -100px;
+  padding: 0.6rem 1rem;
+  background: var(--amber-fill);
+  color: var(--on-amber);
+  font-weight: 700;
+  border-radius: 6px;
+  z-index: 30;
+}
+.skipLink:focus {
+  top: 0.6rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro {
+    pointer-events: none;
+    animation: opening 880ms cubic-bezier(.5, 0, .2, 1);
+  }
+}
+
+@keyframes opening {
+  0%, 28% {
+    transform: translate(var(--dx), var(--dy)) scale(var(--zoom));
+  }
+  20% {
+    filter: brightness(1.6) drop-shadow(0 0 6px rgb(255 66 66 / 45%));
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+
+.menu {
+  position: relative;
+}
+
+.menu summary {
+  gap: 0.35rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu[open] summary span {
+  transform: rotate(180deg);
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: -1rem;
+  width: 12rem;
+  max-height: calc(100dvh - 5rem);
+  overflow-y: auto;
+  list-style: none;
+  padding: 0.4rem;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--velvet-line);
+  background: var(--velvet-raised);
+  box-shadow: 0 12px 36px rgb(0 0 0 / 45%);
+}
+
+.dropdown a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.8rem;
+  border-radius: 0.5rem;
+  color: var(--screen-white);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dropdown a:hover,
+.dropdown a:focus-visible {
+  background: var(--velvet-line);
+}
+
+@media not ((max-width: 699px) or ((pointer: coarse) and (max-height: 500px))) {
+  .navLink svg {
+    display: none;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 850px) {
+  .navWrap { gap: 0.9rem; }
+  .navLink { font-size: 1.15rem; }
+}
+
+@media (max-width: 699px), (pointer: coarse) and (max-height: 500px) {
+  /* Phones: a slim top bar that scrolls away with the page. Navigation lives in
+     the bottom bar (.navWrap, fixed to the screen), so the top only carries the logo. */
+  .header {
+    position: relative;
+  }
+
+  .inner {
+    min-height: 2.75rem;
+    justify-content: center;
+    padding-block: 0.4rem;
+  }
+
+  /* Beats Wordmark's own .image.small height. */
+  .header .home img {
+    height: 1.5rem;
+  }
+
+  .navWrap {
+    position: fixed;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    padding: 0.25rem env(safe-area-inset-right) calc(0.25rem + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+    background: color-mix(in srgb, var(--velvet-deep) 90%, transparent);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--velvet-line);
+    box-shadow: 0 -4px 20px rgb(0 0 0 / 8%);
+  }
+
+  .inner > button, .navLink::after, .menu summary span {
+    display: none;
+  }
+
+  .navLink, .menu summary {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    min-height: 3.75rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0.75rem;
+    color: var(--text-muted);
+    font: 650 0.8rem/1.2 var(--font-body), sans-serif;
+    letter-spacing: normal;
+    outline-offset: -3px;
+  }
+
+  .navWrap [aria-current], .menu[open] summary {
+    color: var(--marquee-red-light);
+    font-weight: 800;
+  }
+
+  .navWrap [aria-current] svg, .menu[open] summary svg {
+    stroke-width: 2.2;
+  }
+
+  .menu {
+    position: static;
+  }
+
+  .dropdown {
+    inset: auto 0.75rem calc(100% + 0.5rem);
+    width: auto;
+    max-height: calc(100dvh - 9rem - env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

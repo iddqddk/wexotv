@@ -1,0 +1,443 @@
+/*
+ * Front-page hero. Three layers, back to front:
+ *   1. lanes (or the collage)   – the only thing that moves
+ *   2. shade                    – fixed spotlight behind the centred text, so it never sits on a busy poster
+ *   3. content                  – never moves
+ * The footer switch "Stop automatisk bevægelse" stops the lanes (WCAG 2.2.2).
+ */
+.hero {
+  position: relative;
+  display: grid;
+  align-items: center;
+  /* Low enough that the first genre row peeks out without scrolling. */
+  min-height: min(66vh, 660px);
+  overflow: hidden;
+  isolation: isolate;
+  /* Colour field shown while posters load, or if nothing could be fetched. */
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 30%, rgb(230 57 70 / 0.22), transparent 70%),
+    var(--velvet-deep);
+}
+
+/* ---------- Layer 1: poster lanes ---------- */
+
+.lanes {
+  --poster-width: clamp(92px, 8.5vw, 150px);
+  --poster-gap: clamp(0.6rem, 1vw, 1rem);
+  position: absolute;
+  z-index: -2;
+  top: -14%;
+  bottom: -14%;
+  left: -8%;
+  width: 116%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--poster-gap);
+  /* A full-width wall, slightly tilted: the text sits in the middle of it, like a
+     title card in front of the screen, so both sides of the hero carry weight. */
+  transform: rotate(-6deg);
+  /* The loading skeleton shows the same hero without posters; they fade in here. */
+  animation: lanes-in 700ms ease-out both;
+}
+
+@keyframes lanes-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lanes {
+    animation: none;
+  }
+}
+
+:global(html[data-stop-motion]) .lanes {
+  animation: none;
+}
+
+.lane {
+  display: flex;
+  width: max-content;
+  /* Speeds are per lane, so the three layers read as depth, not one sliding picture. */
+  animation: drift 80s linear infinite;
+}
+
+.lane:nth-child(2) {
+  animation-duration: 110s;
+  animation-direction: reverse;
+}
+
+.lane:nth-child(3) {
+  animation-duration: 95s;
+}
+
+.lane:nth-child(4) {
+  animation-duration: 120s;
+  animation-direction: reverse;
+}
+
+.lane:nth-child(5) {
+  animation-duration: 88s;
+}
+
+/* The lane holds its list three times: after exactly a third of its width it looks the
+   same again. Two copies stay in view throughout, so no lane ever ends short of the edge. */
+@keyframes drift {
+  to {
+    transform: translateX(calc(-100% / 3));
+  }
+}
+
+.poster {
+  display: block;
+  flex: none;
+  width: var(--poster-width);
+  height: auto;
+  aspect-ratio: 2 / 3;
+  /* Spacing as a margin, not a flex gap, so a third of the width lands exactly on the next copy. */
+  margin-right: var(--poster-gap);
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--velvet-raised);
+}
+
+/* Out of view: no reason to keep animating behind the genre rows. */
+.hero[data-offscreen] .lane {
+  animation-play-state: paused;
+}
+
+/*
+ * Still poster wall, each lane shifted so it still looks deliberate. Used for
+ * the system's reduce-motion setting and for the footer switch
+ * "Stop automatisk bevægelse" (WCAG 2.2.2, lib/motion-setting.ts).
+ */
+:global(html[data-stop-motion]) .lane {
+  animation: none;
+}
+:global(html[data-stop-motion]) .lane:nth-child(2) {
+  transform: translateX(-12%);
+}
+:global(html[data-stop-motion]) .lane:nth-child(3) {
+  transform: translateX(-5%);
+}
+:global(html[data-stop-motion]) .lane:nth-child(4) {
+  transform: translateX(-18%);
+}
+:global(html[data-stop-motion]) .lane:nth-child(5) {
+  transform: translateX(-9%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lane {
+    animation: none;
+  }
+  .lane:nth-child(2) {
+    transform: translateX(-12%);
+  }
+  .lane:nth-child(3) {
+    transform: translateX(-5%);
+  }
+  .lane:nth-child(4) {
+    transform: translateX(-18%);
+  }
+  .lane:nth-child(5) {
+    transform: translateX(-9%);
+  }
+}
+
+/* Fallback collage, used when there are not enough posters. */
+.media,
+.image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+}
+
+.image {
+  object-fit: cover;
+  object-position: center;
+}
+
+/* ---------- Layer 2: fixed shade ---------- */
+
+/* A soft spotlight of solid colour behind the centred text, opening up towards
+   the posters on both sides, and fading into the page below. */
+.shade {
+  position: absolute;
+  /* One pixel past the bottom: the tilted posters can otherwise peek out on a half-pixel edge. */
+  inset: 0 0 -1px;
+  z-index: -1;
+  background:
+    linear-gradient(to top, var(--velvet) 10%, transparent 38%),
+    radial-gradient(
+      ellipse 54% 64% at 50% 50%,
+      rgb(18 10 12 / 0.95) 0%,
+      rgb(18 10 12 / 0.9) 52%,
+      rgb(18 10 12 / 0.6) 78%,
+      rgb(18 10 12 / 0.38) 100%
+    );
+}
+
+/* ---------- Layer 3: content ---------- */
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.1rem;
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: clamp(2.5rem, 7vh, 4.5rem) var(--page-gutter);
+}
+
+.heading {
+  max-width: 14ch;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 5.4vw, 4.75rem);
+  font-weight: 900;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+/* Wide screens: the question on one line, like a title card. */
+@media (min-width: 900px) {
+  .heading {
+    max-width: none;
+    white-space: nowrap;
+    font-size: clamp(3.4rem, 5.6vw, 5.25rem);
+  }
+
+  /* .content raises the weight above the base .lead rule further down. */
+  .content .lead {
+    max-width: none;
+  }
+}
+
+.lead {
+  max-width: 36ch;
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.genres {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  /* Wide enough for all nine on one line on a laptop, so the row stays symmetric. */
+  max-width: 52rem;
+  list-style: none;
+}
+
+.genre {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 0.95rem;
+  border: 1px solid var(--velvet-line);
+  border-radius: 999px;
+  background: rgb(26 16 18 / 0.75);
+  color: var(--screen-white);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 150ms ease;
+}
+
+.genre:hover {
+  border-color: var(--marquee-red-light);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 1.6rem;
+  border-radius: 999px;
+  background: var(--marquee-red);
+  color: var(--on-red);
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-decoration: none;
+  transition: background 150ms ease;
+}
+
+.cta:hover {
+  background: var(--marquee-red-dark);
+}
+
+/* Reserve the same poster band during loading and after the posters arrive. */
+@media (max-width: 699px), (pointer: coarse) and (max-height: 500px) {
+  .hero {
+    --band: clamp(7rem, 22svh, 12rem);
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    background: #120a0c;
+    color: #fff8f2;
+  }
+
+  .lanes {
+    --poster-width: clamp(72px, 21vw, 104px);
+    inset: -0.5rem 0 auto;
+    width: 100%;
+    justify-content: flex-start;
+    transform: none;
+  }
+
+  .lane:nth-child(n + 3), .lead {
+    display: none;
+  }
+
+  .hero .shade {
+    background: linear-gradient(transparent 8%, #120a0c var(--band));
+  }
+
+  .content {
+    align-items: center;
+    text-align: center;
+    gap: 1rem;
+    padding: var(--band) 0 1.25rem;
+  }
+
+  .heading {
+    max-width: min(94%, 16ch);
+    font-size: clamp(2.35rem, 10.4vw, 3.25rem);
+  }
+
+  /* Constrain the flex child, so the list itself owns horizontal scrolling. */
+  .content nav {
+    order: 1;
+    width: 100%;
+  }
+
+  .genres {
+    flex-wrap: nowrap;
+    /* A scrolling row starts at the left edge, or the first genres are cut off. */
+    justify-content: flex-start;
+    max-width: none;
+    padding: 0.3rem var(--page-gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: none;
+    scrollbar-width: none;
+  }
+
+  .genres::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hero .genre {
+    min-height: 44px;
+    color: #fff8f2;
+    border-color: rgb(255 255 255 / 24%);
+    background: rgb(255 255 255 / 7%);
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .genre,
+  .cta {
+    transition: none;
+  }
+}
+
+@media not ((max-width: 699px) or ((pointer: coarse) and (max-height: 500px))) {
+  /* The hero's bottom edge can land between two pixels, and there the tilted posters
+     bleed through the shade as a row of faint dashes. Cutting off the last two pixels
+     shows the page itself, which is the same colour the shade fades into. */
+  .hero {
+    clip-path: inset(0 0 2px);
+  }
+
+  :global(html[data-theme="light"]) .genre {
+    background: rgb(255 255 255 / 85%);
+  }
+
+  :global(html[data-theme="light"]) .shade {
+    background:
+      linear-gradient(to top, var(--velvet) 10%, transparent 38%),
+      radial-gradient(
+        ellipse 54% 64% at 50% 50%,
+        rgb(246 241 233 / 97%) 0%,
+        rgb(246 241 233 / 92%) 52%,
+        rgb(246 241 233 / 55%) 78%,
+        rgb(246 241 233 / 25%) 100%
+      );
+  }
+}
+
+/* ---------- Entrance after the opening reel ---------- */
+
+/* Each word of the heading moves on its own, so it needs its own box. */
+.word {
+  display: inline-block;
+}
+
+/* Hidden behind the reel while it plays, then each piece rises out of a soft
+   blur into focus, one after another (--enter-delay, set per element in the TSX).
+   Only after the reel: on ordinary visits the hero is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-intro]:not([data-stop-motion])) .enter {
+    opacity: 0;
+  }
+
+  :global(html[data-intro-done]:not([data-stop-motion])) .enter {
+    animation: rise-in 900ms cubic-bezier(.16, 1, .3, 1) var(--enter-delay, 0ms) both;
+  }
+
+  :global(html[data-intro-done]:not([data-stop-motion])) .word {
+    animation-name: word-in;
+    animation-duration: 1000ms;
+  }
+}
+
+/* Phones and tablets get no reel but a fade in from white (data-fade-in, lib/intro.ts).
+   The same entrance starts as the white clears (150ms delay + 650ms fade), without
+   the blur: on iPhone and iPad, blurred text stutters and can be left unpainted. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-fade-in]) .enter {
+    animation: rise-in-sharp 900ms cubic-bezier(.16, 1, .3, 1) calc(700ms + var(--enter-delay, 0ms)) both;
+  }
+
+  :global(html[data-fade-in]) .word {
+    animation-name: word-in-sharp;
+    animation-duration: 1000ms;
+  }
+}
+
+@keyframes rise-in-sharp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes word-in-sharp {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em) rotate(2deg);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em) rotate(2deg);
+    filter: blur(10px);
+  }
+}

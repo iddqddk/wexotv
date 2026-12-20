@@ -1,0 +1,282 @@
+/* "Premiere" (IntroReel.tsx). Hidden unless the boot script set data-intro. */
+:global(html[data-intro]) .cover,
+:global(html[data-intro]) .reel {
+  display: block;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 2000;
+}
+
+.reel,
+.cover {
+  display: none;
+}
+
+.cover {
+  background: #0e060d;
+}
+
+:global(html[data-intro][data-theme="light"]) .cover {
+  background: var(--velvet);
+}
+
+/* The negative space of the wordmark is a window: the same poster strips keep
+   moving through the cut, so individual covers stay in place. */
+.reel {
+  --word-width: min(74vw, 124vh, 1050px);
+  --edge: #11090e;
+  --tint: #ff634e;
+  --halo: #e2112b36;
+  --gap: clamp(6px, .85vw, 18px);
+  touch-action: manipulation;
+}
+
+:global(html[data-intro][data-theme="light"]) .reel {
+  --edge: #f6f1e9;
+  --tint: #770014;
+  --halo: #d42a361f;
+}
+
+.paper {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, var(--velvet-raised), var(--velvet) 52%, var(--velvet-deep));
+}
+
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 52% 38% at 50% 54%, var(--halo), transparent);
+}
+
+.gallery,
+.strips,
+.stencil {
+  position: absolute;
+  inset: 0;
+}
+
+.gallery {
+  perspective: 130vmax;
+  background: radial-gradient(ellipse, #d42a363d, transparent 65%);
+}
+
+.strips,
+.strips > div {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--gap);
+}
+
+.strips {
+  flex-direction: column;
+  transform-style: preserve-3d;
+}
+
+.strips > div {
+  flex: none;
+  --from: -14%;
+  --to: 18%;
+}
+
+.strips > div:nth-child(even) {
+  --from: 15%;
+  --to: -19%;
+}
+
+.strips img {
+  display: block;
+  flex: none;
+  width: max(12.5vw, 16vh);
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: calc(var(--gap) * .68);
+  box-shadow: 0 6px 16px #0f040a38;
+}
+
+.gallery::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse, transparent 32%, var(--edge) 88%);
+  pointer-events: none;
+}
+
+.gallery::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--tint);
+  opacity: 0;
+}
+
+/* The velvet with the wordmark cut out of it. */
+.stencil {
+  z-index: 2;
+  background: radial-gradient(ellipse at center, var(--velvet-raised), var(--velvet) 52%, var(--velvet-deep));
+  mask-image: linear-gradient(black, black), var(--wordmark);
+  mask-position: center;
+  mask-size: 100% 100%, var(--word-width) auto;
+  mask-repeat: no-repeat;
+  mask-composite: exclude;
+  opacity: 0;
+}
+
+.mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--word-width);
+  height: auto;
+  transform-origin: 0 0;
+  opacity: 0;
+}
+
+.polish {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--word-width);
+  translate: -50% -50%;
+  aspect-ratio: 1200 / 446;
+  mask: var(--wordmark) center / contain no-repeat;
+  pointer-events: none;
+}
+
+.polish::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%);
+  background: linear-gradient(104deg, transparent 33%, #ff8c7355 44%, #fff8dfef 49%, #ff979538 52%, transparent 58%);
+}
+
+/* The timeline starts once the posters are in (data-playing); --ink-at is set from the script. */
+.reel[data-playing] .strips {
+  animation: crane 2550ms cubic-bezier(.16,.68,.28,1) both;
+}
+
+.reel[data-playing] .strips > div {
+  animation: drift calc(var(--ink-at) + 1330ms) cubic-bezier(.22,.6,.62,.84) both;
+}
+
+.reel[data-playing] .gallery::before {
+  animation: tone 1050ms 1220ms both;
+}
+
+.reel[data-playing] .stencil {
+  animation: print 1050ms 1220ms cubic-bezier(.42,0,.1,1) both;
+}
+
+.reel[data-playing] .gallery {
+  animation: exposure 250ms ease-out both, clear 200ms calc(var(--ink-at) + 990ms) forwards;
+}
+
+.reel[data-playing] .mark {
+  opacity: 1;
+  animation: ink 940ms var(--ink-at) cubic-bezier(.45,0,.25,1) both;
+}
+
+.reel[data-playing] .polish::after {
+  animation: varnish 940ms var(--ink-at) cubic-bezier(.45,0,.25,1) both;
+}
+
+@keyframes exposure {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes tone {
+  0% { opacity: 0; }
+  62% { opacity: .25; }
+  100% { opacity: .46; }
+}
+
+@keyframes crane {
+  0% { transform: rotateZ(-16deg) rotateY(-26deg) scale(1.9); }
+  62% { transform: rotateZ(-5deg) rotateY(-7deg) scale(1.18); }
+  100% { transform: rotateZ(0) rotateY(0) scale(1); }
+}
+
+@keyframes drift {
+  from { transform: translateX(var(--from)); }
+  to { transform: translateX(var(--to)); }
+}
+
+@keyframes print {
+  from { opacity: 0; transform: scale(2.2); }
+  48% { opacity: 1; }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes ink {
+  from { clip-path: polygon(0 0, -6% 0, -16% 100%, 0 100%); }
+  to { clip-path: polygon(0 0, 116% 0, 106% 100%, 0 100%); }
+}
+
+@keyframes varnish {
+  from { opacity: 0; transform: translateX(-60%); }
+  15%, 80% { opacity: 1; }
+  to { opacity: 0; transform: translateX(62%); }
+}
+
+@keyframes clear {
+  to { opacity: 0; }
+}
+
+/* Phones: the strips stand up as columns and rise instead of sliding sideways. */
+@media (orientation: portrait) {
+  .reel {
+    --word-width: 87vw;
+    --gap: 1.7vw;
+  }
+
+  .strips { flex-direction: row; }
+
+  .strips > div { flex-direction: column; }
+
+  .strips img { width: max(23vw, 11vh); }
+
+  .reel[data-playing] .strips {
+    animation-name: tilt;
+  }
+
+  .reel[data-playing] .strips > div {
+    animation-name: rise;
+  }
+}
+
+@keyframes tilt {
+  from { transform: rotateZ(12deg) rotateX(-24deg) scale(1.7); }
+  to { transform: rotateZ(0) rotateX(0) scale(1); }
+}
+
+@keyframes rise {
+  from { transform: translateY(var(--from)); }
+  to { transform: translateY(var(--to)); }
+}
+
+.skip {
+  position: absolute;
+  right: max(1.2rem, env(safe-area-inset-right));
+  bottom: max(1.2rem, env(safe-area-inset-bottom));
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  min-height: 44px;
+  padding-inline: 1.15rem;
+  cursor: pointer;
+  border-radius: 999px;
+  background: rgb(18 9 14 / 76%);
+  color: #fff7ea;
+  border: 1px solid rgb(255 247 234 / 38%);
+}
+
+.skip:hover,
+.skip:focus-visible {
+  border-color: currentColor;
+}

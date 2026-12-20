@@ -1,0 +1,41 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 48px;
+  padding: 0 1.4rem;
+  border: 2px solid var(--marquee-red);
+  border-radius: 999px;
+  background: var(--marquee-red);
+  color: var(--on-red);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.button:hover {
+  background: var(--marquee-red-dark);
+  border-color: var(--marquee-red-dark);
+}
+
+/* Saved state is quieter: an outline, so it reads as "done", not as a new call to action. */
+.saved {
+  color: var(--screen-white);
+  background: transparent;
+  border-color: var(--screen-white);
+}
+.saved:hover {
+  background: rgb(255 255 255 / 0.08);
+  border-color: var(--screen-white);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.icon {
+  font-size: 1.2rem;
+  line-height: 1;
+}

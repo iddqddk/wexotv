@@ -1,0 +1,32 @@
+/*
+ * Poster placeholder for the front page's loading state (app/loading.tsx):
+ * the real hero and row headings show at once, and these fill the rows until
+ * the posters arrive. Same 2:3 shape as a real card, so nothing jumps.
+ */
+.poster {
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-poster);
+  background: linear-gradient(100deg, var(--velvet-raised) 30%, #352427 50%, var(--velvet-raised) 70%);
+  background-size: 300% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster {
+    animation: none;
+  }
+}
+
+/* Footer switch "Stop automatisk bevægelse" (lib/motion-setting.ts). */
+:global(html[data-stop-motion]) .poster {
+  animation: none;
+}
